@@ -9,25 +9,30 @@ check_flatpak() {
     if ! command -v flatpak &> /dev/null; then
         echo "Flatpak is not installed. Installing..."
         
+        SUDO=""
+        if [ "$EUID" -ne 0 ]; then
+            SUDO="sudo"
+        fi
+        
         if [ -f /etc/os-release ]; then
             . /etc/os-release
             
             case "$ID" in
                 fedora|rhel|centos|rocky|almalinux)
-                    sudo dnf install -y flatpak
+                    $SUDO dnf install -y flatpak
                     ;;
                 ubuntu|debian|linuxmint|pop|mint)
-                    sudo apt update
-                    sudo apt install -y flatpak
+                    $SUDO apt update
+                    $SUDO apt install -y flatpak
                     ;;
                 arch|manjaro|endeavouros|artix)
-                    sudo pacman -S --noconfirm flatpak
+                    $SUDO pacman -S --noconfirm flatpak
                     ;;
                 opensuse*|suse)
-                    sudo zypper install -y flatpak
+                    $SUDO zypper install -y flatpak
                     ;;
                 alpine)
-                    sudo apk add flatpak
+                    $SUDO apk add flatpak
                     ;;
                 nixos)
                     echo "Error: On NixOS use configuration.nix to install flatpak"
@@ -36,10 +41,10 @@ check_flatpak() {
                     exit 1
                     ;;
                 void)
-                    sudo xbps-install -S flatpak
+                    $SUDO xbps-install -S flatpak
                     ;;
                 gentoo)
-                    sudo emerge sys-apps/flatpak
+                    $SUDO emerge sys-apps/flatpak
                     ;;
                 *)
                     echo "Your distribution is not supported, please contact @shareui"
